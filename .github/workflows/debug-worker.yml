@@ -12,6 +12,7 @@ on:
           - baseline
           - plain
           - obfuscated
+          - obfuscated-v2
           - core
           - clash
           - network
@@ -35,7 +36,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/debug/worker-1101'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -58,7 +58,7 @@ jobs:
           node-version: "20"
 
       - name: Install Wrangler
-        run: npm install --global wrangler@4.86.0
+        run: npm install --global wrangler@latest
 
       - name: Deploy independent TCP probe
         if: inputs.test == 'tcp-probe'
@@ -164,3 +164,17 @@ jobs:
       - name: Deploy obfuscated Worker
         if: inputs.test == 'obfuscated'
         run: wrangler deploy worker.js --config wrangler.build.debug.toml --name syncc-1101-debug-obfuscated
+      - name: Build obfuscated Worker (v2 pipeline)
+        if: inputs.test == 'obfuscated-v2'
+        run: |
+          npm install
+          npm run build
+          cat > wrangler.v2.debug.toml <<'EOF'
+          name = "syncc-1101-debug-obfuscated-v2"
+          main = "dist/worker.js"
+          compatibility_date = "2025-09-01"
+          EOF
+
+      - name: Deploy obfuscated Worker (v2 pipeline)
+        if: inputs.test == 'obfuscated-v2'
+        run: wrangler deploy dist/worker.js --config wrangler.v2.debug.toml --name syncc-1101-debug-obfuscated-v2
