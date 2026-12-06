@@ -1,19 +1,6 @@
-name = "0x00"
+name = "moonlight"
 main = "index.js"
 compatibility_date = "2025-09-01"
-
-[build]
-command = "wasm-pack build --target web"
-
-[[rules]]
-type = "CompiledWasm"
-globs = ["**/*.wasm"]
-fallthrough = false
-
-[[rules]]
-type = "Text"
-globs = ["**/*.b64"]
-fallthrough = true
 
 #[observability]
 #enabled = true
@@ -31,5 +18,5 @@ fallthrough = true
 #head_sampling_rate = 1
 #persist = true
 
-#[observability.issue_detection]
+#[observability.issues]
 #enabled = true

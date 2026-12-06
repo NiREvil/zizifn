@@ -17,16 +17,27 @@ import {
   API_HEADERS,
 } from "./core.js";
 
-import panelB64 from "./panel.b64";
+const PANEL_URL = "https://NiREvil.github.io/zizifn";
 
 let panelHtml = null;
-function getPanelHtml() {
-  if (!panelHtml) {
-    panelHtml = new TextDecoder("utf-8").decode(
-      Uint8Array.from(atob(panelB64), (c) => c.charCodeAt(0)),
-    );
+let panelPromise = null;
+
+async function getPanelHtml() {
+  if (panelHtml) return panelHtml;
+  if (!panelPromise) {
+    panelPromise = (async () => {
+      const res = await safeFetch(PANEL_URL, { headers: { Accept: "text/html" } }, 8000);
+      if (!res.ok) throw new Error(`Panel fetch failed: HTTP ${res.status}`);
+      const html = await res.text();
+      if (!html.includes("{{CONFIG_DREAM}}")) throw new Error("Panel template invalid");
+      panelHtml = html;
+      return html;
+    })();
+    panelPromise.catch(() => {
+      panelPromise = null;
+    });
   }
-  return panelHtml;
+  return panelPromise;
 }
 
 export async function handleIpSubscription(
@@ -736,7 +747,7 @@ export async function handleConfigPage(userID, hostName, proxyAddress, workerNam
   const subSbUrl = `https://${hostName}/sb/${userID}?name=${encodedSubName}`;
   const subProxyIpsUrl = `https://${hostName}/proxy-ips/${userID}`;
 
-  const finalHTML = getPanelHtml()
+  const finalHTML = (await getPanelHtml())
     .replace(/{{PROXY_ADDRESS}}/g, proxyAddress)
     .replace(/{{CONFIG_DREAM}}/g, dream)
     .replace(/{{CONFIG_FREEDOM}}/g, freedom)

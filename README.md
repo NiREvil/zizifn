@@ -20,12 +20,18 @@ $${\color{silver} We\space are\space \color{gray} All\space \color{red} REvil}$$
 > <details>
 > <summary><b><i>Click here to see details</i></b></summary><br/>
 > 
+> - **External config panel**: the panel is no longer bundled into the Worker. `index.html` is served by GitHub Pages and the Worker fetches it at runtime (cached per isolate), so the panel and the proxy engine never ship in the same script. A `.nojekyll` file keeps GitHub Pages from stripping the panel's `{{...}}` placeholders. See [Setup](#color94a3b8large-setup).
+> 
+> - **Obfuscated production build**: the deploy workflow now bundles the Worker into a single file with esbuild and obfuscates it with javascript-obfuscator (`scripts/build-obfuscated.mjs`), using a random seed on every build, so no two deployments produce the same output. Only the built `dist/worker.js` is deployed, never the plain sources.
+> 
+> - **Lazy socket loading**: `cloudflare:sockets` is loaded with a dynamic `import()` on the first WebSocket connection instead of a static top-level import.
+> 
+> - **Clash groups with `include-all`**: both proxy groups in the `/clash/<uuid>` output (the select group and the `🟢 AUTO` url-test group) now use mihomo's `include-all: true`, so every generated proxy joins both groups automatically — no enumerated name lists.
+> 
+> - **Rust / WASM retired**: the old Rust header parser (`src/lib.rs`, `Cargo.toml`) is gone. The protocol header is parsed in plain JavaScript (`src/network.js`), and the deploy workflow is Node-only — the Rust toolchain and wasm-pack steps were removed.
+> 
 > - **Modular architecture**: worker logic split into `src/core.js`, `src/network.js`, `src/routes.js`, and `src/clash.js` instead of a single large file.
-> 
-> - **Safer WASM startup**: WASM is initialized once per isolate via a lazy singleton pattern, only when a WebSocket connection is opened. A failed initialization is retried on the next connection.
-> 
-> - **Self-contained config panel**: `index.html` is bundled at build time, no runtime fetch to GitHub Pages. The panel is decoded lazily on first request.
-> 
+>
 > - **Faster proxy relay**: TCP response path uses `Uint8Array` instead of `Blob` for header concatenation.
 > 
 > - **Resilient fallback chain**: connections try `Direct → ProxyIP pool → NAT64`. Each stage is error-handled, so a failed ProxyIP moves on to the next one instead of dropping the connection.
@@ -98,6 +104,30 @@ _The following two secrets are **required** and must be obtained from your own [
 
 > [!IMPORTANT]
 > This repository is public, and the default UUID is visible to everyone. If you deploy without your own `UUID` secret, anyone can open your panel and use your Worker. The workflow prints a warning in the run log when the fallback UUID is used.
+
+<br/>
+
+### $${\color{#94A3B8}\Large Enable \space GitHub \space Pages}$$
+
+_The Worker does not carry the panel anymore — it fetches the panel template at runtime from this repository's GitHub Pages site, so Pages must be enabled once:_
+
+$${\color{silver}\large Go \space to:}$$
+
+$${\color{#3B82F6}\Large Your \space Repository \space → \space Settings \space → \space Pages}$$
+
+$${\color{silver}\large Under \space \textbf{Build and deployment}, \space choose \space \textbf{Deploy from a branch}, \space then \space pick}$$
+
+$${\color{#3B82F6}\Large Branch: \space main \space \space · \space \space Folder: \space / \space (root)}$$
+
+_Then click **Save**. After a minute, the panel template is served at:_
+
+```text
+https://<your-github-username>.github.io/<repository-name>/
+```
+
+> [!IMPORTANT]
+> 
+> Keep the `.nojekyll` file in the repository root. Without it, GitHub Pages builds the site with Jekyll, which treats the panel's `{{...}}` placeholders as template variables and strips them — the panel would arrive broken. If you fork this project under a different name or account, also update `PANEL_URL` at the top of `src/routes.js` to your own Pages address.
 
 <br/>
 
@@ -259,6 +289,27 @@ Turn it on by ticking `enable_gemini` on the Run workflow form, or by setting th
 
 <br/>
 
+## $${\color{#94A3B8}\Large Building \space the \space Worker}$$
+
+_The workflow never deploys the plain sources. On every run it:_
+
+1. _Installs the build tools with `npm install` (esbuild and javascript-obfuscator, from `package.json`)._
+2. _Runs `npm run build`, which executes `scripts/build-obfuscated.mjs`: esbuild bundles `index.js` and `src/*.js` into one ESM file, then javascript-obfuscator rewrites it — string array with rotation, shuffling and base64/RC4 encoding, split strings, control-flow flattening, dead-code injection and renamed identifiers — using a **random seed**, so every deployment produces a different file._
+3. _Deploys the result, `dist/worker.js`, with Wrangler._
+
+_To build locally:_
+
+```bash
+npm install
+npm run build
+```
+
+> [!NOTE]
+> 
+> `dist/` is a build artifact and is git-ignored; never edit or commit it by hand. To change the Worker, edit the sources and rebuild.
+
+<br/>
+
 ## $${\color{#94A3B8}\Large Troubleshooting}$$
 
 | **Problem** | **What to check** |
@@ -268,7 +319,9 @@ Turn it on by ticking `enable_gemini` on the Run workflow form, or by setting th
 | `Invalid worker name` | Use lowercase letters, digits and hyphens only. |
 | Run log shows a UUID fallback warning | Set your own `UUID` secret. |
 | `404` page saying no UUID was found | Open `https://<worker-host>/<UUID>`. |
-| Cloudflare error `1101` | The Worker threw an exception. Open the Worker's **Logs** in the Cloudflare Dashboard, or run `wrangler tail`, and read the stack trace. |
+| Cloudflare error `1101` | Deploy only through the **Deploy Worker** workflow, so the obfuscated build is what gets uploaded — pasting the plain sources into the dashboard can be rejected by Cloudflare before the Worker even starts. If an older Worker keeps returning `1101`, delete it in the Cloudflare Dashboard and redeploy. Also make sure GitHub Pages is enabled (see above): without it the panel cannot be fetched. |
+| Panel page loads but looks broken / placeholders missing | GitHub Pages is building with Jekyll. Make sure the `.nojekyll` file exists in the repository root, then wait for Pages to rebuild. |
+| `Panel fetch failed` / `Panel template invalid` | The Worker could not fetch a valid panel template from GitHub Pages. Check that Pages is enabled for the `main` branch, root folder, and that `PANEL_URL` in `src/routes.js` matches your Pages address. |
 | Risk score shows `N/A` | The risk-score API did not respond. The panel keeps working, and the value is retried after a short cache period. |
 
 <br/>
@@ -276,28 +329,28 @@ Turn it on by ticking `enable_gemini` on the Run workflow form, or by setting th
 ## $${\color{#94A3B8}\Large Project \space Structure}$$
 
 
-```text
+```yaml
 Directory structure:
 └── nirevil-zizifn/
     ├── index.js                    Worker entry point and routing
-    ├── index.html                  Config panel, bundled at build time
+    ├── index.html                  Config panel template, served by GitHub Pages
+    ├── .nojekyll                   Keeps GitHub Pages from processing the panel template
+    ├── package.json                Build dependencies (esbuild, javascript-obfuscator)
     ├── wrangler.toml               Worker configuration
-    ├── Cargo.toml                  Rust / WASM crate
+    ├── scripts/
+    │   └── build-obfuscated.mjs    Bundle + obfuscate pipeline (random seed per build)
     ├── src/
     │   ├── core.js                 Config, link building, caching, shared helpers
     │   ├── network.js              WebSocket relay, ProxyIP and NAT64 fallback
     │   ├── routes.js               Panel, subscriptions and API routes
-    │   ├──  clash.js                Clash Meta config generator
-    │   └──  lib.rs                  Rust / WASM protocol header parser
+    │   └── clash.js                Clash Meta config generator
     └── .github/
         └── workflows/
             └── deploy.yml          Multi-account deploy workflow
 ```
 
----
 
-<!--
-> <br/>
+> <hr/> <br/>
 >
 > <p><b>🪶 Credits</b></p>
 >
@@ -306,7 +359,7 @@ Directory structure:
 > [<img src="https://img.shields.io/badge/Development_%26_Maintenance-Diana--Cl-966600" />](https://github.com/Diana-Cl)  
 >
 > <br/>
--->
+
 
 [1]: https://www.uuidgenerator.net
 [2]: https://github.com/NiREvil/vless/blob/main/sub/ProxyIP.md

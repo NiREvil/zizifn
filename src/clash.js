@@ -8,13 +8,13 @@ import {
   SENS,
 } from "./core.js";
 
-const GENERAL_TEMPLATE = `port: 7890
-socks-port: 7891
-mixed-port: 10801
+const GENERAL_TEMPLATE = `mixed-port: 7890
 ipv6: false
 allow-lan: true
 mode: rule
-log-level: warning
+log-level: error
+find-process-mode: strict
+global-client-fingerprint: chrome
 disable-keep-alive: false
 keep-alive-idle: 10
 keep-alive-interval: 15
@@ -23,7 +23,7 @@ geo-auto-update: false
 external-ui: /path/to/ui/folder/
 external-controller-unix: mihomo.sock
 external-ui-name: xd
-external-controller: 0.0.0.0:9093
+external-controller: 0.0.0.0:9090
 external-ui-url: "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip"
 external-controller-cors:
   allow-origins:
@@ -51,6 +51,7 @@ dns:
     time.apple.com: 8.8.8.8
     www.gstatic.com: system
   proxy-server-nameserver:
+    - system
     - 8.8.8.8
     - 223.5.5.5
   fallback:
@@ -72,7 +73,7 @@ tun:
   dns-hijack:
     - any:53
     - tcp://any:53
-  mtu: 9000
+  mtu: 8880
 sniffer:
   enable: true
   force-dns-mapping: true
@@ -133,7 +134,6 @@ export async function handleClashConfig(request, userID, hostName, ctx) {
   const isPagesDeployment = hostName.endsWith(".pages.dev");
 
   const proxies = [];
-  const names = [];
 
   const addPair = (label, server, includeTcp = true) => {
     proxies.push(
@@ -146,7 +146,6 @@ export async function handleClashConfig(request, userID, hostName, ctx) {
         tls: true,
       }),
     );
-    names.push(`${label}-TLS`);
     if (includeTcp && !isPagesDeployment) {
       proxies.push(
         clashProxyBlock({
@@ -158,7 +157,6 @@ export async function handleClashConfig(request, userID, hostName, ctx) {
           tls: false,
         }),
       );
-      names.push(`${label}-TCP`);
     }
   };
 
@@ -193,29 +191,27 @@ export async function handleClashConfig(request, userID, hostName, ctx) {
     console.error("Clash IP fetch failed", e);
   }
 
-  const groupList = names.map((n) => `      - ${n}`).join("\n");
-
   const yaml = `${GENERAL_TEMPLATE}proxies:
 ${proxies.join("\n")}
 proxy-groups:
   - name: ⚪ 0x00
     type: select
+    include-all: true
     proxies:
       - 🟢 AUTO
       - DIRECT
-${groupList}
   - name: 🟢 AUTO
     type: url-test
+    include-all: true
     url: https://www.gstatic.com/generate_204
-    interval: 180
+    interval: 300
     tolerance: 50
-    proxies:
-${groupList}
+    lazy: true
 rules:
   - MATCH,⚪ 0x00
 ntp:
   enable: true
-  server: time.apple.com
+  server: time.cloudflare.com
   port: 123
   interval: 30
 `;

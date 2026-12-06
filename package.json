@@ -1,0 +1,1 @@
+{"devDependencies":{"esbuild":"^0.27.2","javascript-obfuscator":"^5.3.0"},"name":"zizifnn-obf","private":true,"scripts":{"build":"node scripts/build-obfuscated.mjs"},"type":"module"}

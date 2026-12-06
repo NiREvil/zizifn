@@ -97,17 +97,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
-
-      - name: Install wasm-pack
-        uses: taiki-e/install-action@v2
-        with:
-          tool: wasm-pack
-
       - name: Resolve account credentials (#${{ matrix.index }})
         id: account
         env:
@@ -217,8 +206,15 @@ jobs:
           fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
-      - name: Encode panel
-        run: base64 -w0 index.html > src/panel.b64
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build obfuscated Worker
+        run: |
+          npm install
+          npm run build
 
       - name: Apply Placement Hint
         if: steps.placementval.outputs.key != ''
@@ -235,7 +231,7 @@ jobs:
         with:
           apiToken: ${{ matrix.index == 1 && secrets.CLOUDFLARE_API_TOKEN || secrets[format('CLOUDFLARE_API_TOKEN_{0}', matrix.index)] }}
           accountId: ${{ matrix.index == 1 && secrets.CLOUDFLARE_ACCOUNT_ID || secrets[format('CLOUDFLARE_ACCOUNT_ID_{0}', matrix.index)] }}
-          command: deploy --name ${{ steps.worker.outputs.name }}
+          command: deploy dist/worker.js --name ${{ steps.worker.outputs.name }}
           vars: |
             UUID
             PROXYIP

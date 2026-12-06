@@ -15,6 +15,7 @@ node_modules/
 .npm
 .eslintcache
 package-lock.json
+.nojekyll
 yarn.lock
 
 # Wrangler
