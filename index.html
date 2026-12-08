@@ -4,8 +4,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0d1117" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("panel-theme");
+        var initialTheme =
+          savedTheme === "light" || savedTheme === "dark"
+            ? savedTheme
+            : window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        document.documentElement.dataset.theme = initialTheme;
+        if (initialTheme === "light")
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute("content", "#ffffff");
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
     <title>Configuration Panel</title>
     <link rel="icon" href="https://pub-b3ab4c8172fb44e29854df3435aa223d.r2.dev/REvil.svg" type="image/svg" />
     <style>
@@ -30,8 +48,8 @@
         --danger-muted: rgba(248, 81, 73, 0.15);
         --focus-outline: #4493f8;
         --radius-sm: 6px;
-        --radius-md: 6px;
-        --radius-lg: 8px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
         --shadow-overlay: 0 8px 24px rgba(1, 4, 9, 0.4);
         --font-sans:
           -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
@@ -39,21 +57,71 @@
         --font-mono:
           ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
         --transition: 100ms ease;
+        --bgColor-hover: #262c36;
+        --bgColor-active: #1c2128;
+        --borderColor-hover: #545d68;
+        --accent-fg: #79c0ff;
+        --success-fg: #7ee787;
+        --attention-fg: #d29922;
+        --danger-fg: #ff7b72;
+        --skeleton-a: #1c2128;
+        --skeleton-b: #262c36;
+        --scrollbar-thumb: #2a2f38;
+        --scrollbar-thumb-hover: #3d444d;
+        --shadow-card: 0 1px 2px rgba(1, 4, 9, 0.35);
+        color-scheme: dark;
+      }
+
+      :root[data-theme="light"] {
+        --fgColor-default: #1f2328;
+        --fgColor-muted: #59636e;
+        --fgColor-subtle: #818c98;
+        --fgColor-accent: #0969da;
+        --fgColor-success: #1a7f37;
+        --fgColor-attention: #9a6700;
+        --fgColor-danger: #d1242f;
+        --bgColor-default: #ffffff;
+        --bgColor-muted: #f6f8fa;
+        --bgColor-inset: #eff1f3;
+        --bgColor-overlay: #ffffff;
+        --borderColor-default: #d1d9e0;
+        --borderColor-muted: #d1d9e0;
+        --accent-emphasis: #0969da;
+        --accent-muted: rgba(9, 105, 218, 0.12);
+        --success-muted: rgba(26, 127, 55, 0.12);
+        --attention-muted: rgba(154, 103, 0, 0.12);
+        --danger-muted: rgba(209, 36, 47, 0.1);
+        --focus-outline: #0969da;
+        --shadow-overlay: 0 8px 24px rgba(31, 35, 40, 0.15);
+        --bgColor-hover: #eff1f3;
+        --bgColor-active: #e6e8eb;
+        --borderColor-hover: #818c98;
+        --accent-fg: #0969da;
+        --success-fg: #1a7f37;
+        --attention-fg: #9a6700;
+        --danger-fg: #d1242f;
+        --skeleton-a: #eff1f3;
+        --skeleton-b: #e2e5e9;
+        --scrollbar-thumb: #d1d9e0;
+        --scrollbar-thumb-hover: #818c98;
+        --shadow-card: 0 1px 2px rgba(31, 35, 40, 0.08);
+        color-scheme: light;
       }
 
       * {
         box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) var(--bgColor-default);
       }
 
       html {
-        color-scheme: dark;
         scroll-behavior: smooth;
       }
 
       body {
         margin: 0;
         min-height: 100vh;
-        padding: 16px;
+        padding: 0;
         background: var(--bgColor-default);
         color: var(--fgColor-default);
         font-family: var(--font-sans);
@@ -64,7 +132,6 @@
         text-rendering: optimizeLegibility;
       }
 
-      body::selection,
       ::selection {
         background: var(--accent-muted);
         color: var(--fgColor-default);
@@ -82,6 +149,7 @@
       .container {
         width: min(100%, 1080px);
         margin: 0 auto;
+        padding: 16px;
         display: flex;
         flex-direction: column;
         gap: 12px;
@@ -99,7 +167,7 @@
 
       .header h1 {
         margin: 0;
-        font-size: 18px;
+        font-size: 20px;
         line-height: 1.3;
         font-weight: 600;
         color: var(--fgColor-default);
@@ -119,6 +187,7 @@
         border-radius: var(--radius-lg);
         padding: 12px;
         margin: 0;
+        box-shadow: var(--shadow-card);
       }
 
       .config-title {
@@ -180,8 +249,8 @@
       .refresh-btn:hover,
       .icon-btn:hover,
       .client-btn:hover {
-        background: #262c36;
-        border-color: #545d68;
+        background: var(--bgColor-hover);
+        border-color: var(--borderColor-hover);
         color: var(--fgColor-default);
         text-decoration: none;
       }
@@ -190,7 +259,7 @@
       .refresh-btn:active,
       .icon-btn:active,
       .client-btn:active {
-        background: #1c2128;
+        background: var(--bgColor-active);
         border-color: var(--borderColor-default);
       }
 
@@ -284,20 +353,6 @@
         stroke-linejoin: round;
       }
 
-      .button.copied,
-      .client-btn.copied {
-        background: var(--bgColor-overlay);
-        border-color: var(--borderColor-default);
-        color: var(--fgColor-default);
-      }
-
-      .button.error,
-      .client-btn.error {
-        background: var(--bgColor-overlay);
-        border-color: var(--borderColor-default);
-        color: var(--fgColor-default);
-      }
-
       .fragment-builder {
         position: relative;
         overflow: hidden;
@@ -346,7 +401,7 @@
         border: 1px solid rgba(88, 166, 255, 0.3);
         border-radius: 10px;
         background: var(--accent-muted);
-        color: #79c0ff;
+        color: var(--accent-fg);
       }
 
       .fragment-mark svg {
@@ -383,7 +438,7 @@
         border: 1px solid rgba(63, 185, 80, 0.25);
         border-radius: 999px;
         background: var(--success-muted);
-        color: #7ee787;
+        color: var(--success-fg);
         font-size: 10px;
         font-weight: 600;
         white-space: nowrap;
@@ -559,7 +614,7 @@
       }
 
       .fragment-mini-btn.danger:hover {
-        color: #ff7b72;
+        color: var(--danger-fg);
         border-color: rgba(248, 81, 73, 0.25);
         background: var(--danger-muted);
       }
@@ -615,7 +670,7 @@
       }
 
       .fragment-input:hover {
-        border-color: #545d68;
+        border-color: var(--borderColor-hover);
       }
 
       .fragment-input:focus-visible {
@@ -672,7 +727,7 @@
       }
 
       .fragment-chip button:hover {
-        color: #ff7b72;
+        color: var(--danger-fg);
       }
 
       .fragment-add-value {
@@ -776,30 +831,6 @@
         background: var(--fgColor-success);
       }
 
-      .fragment-copy {
-        min-height: 25px;
-        padding: 0 9px;
-        border: 1px solid var(--borderColor-muted);
-        border-radius: 5px;
-        background: var(--bgColor-overlay);
-        color: var(--fgColor-muted);
-        font: inherit;
-        font-size: 9px;
-        font-weight: 600;
-        cursor: pointer;
-      }
-
-      .fragment-copy:hover {
-        border-color: var(--borderColor-default);
-        color: var(--fgColor-default);
-      }
-
-      .fragment-copy.copied {
-        background: var(--success-muted);
-        border-color: rgba(63, 185, 80, 0.4);
-        color: #7ee787;
-      }
-
       .fragment-preview pre {
         margin: 0;
         min-height: 70px;
@@ -812,10 +843,6 @@
         line-height: 1.55;
         white-space: pre-wrap;
         word-break: break-all;
-      }
-
-      .fragment-preview[hidden] {
-        display: none;
       }
 
       .fragment-json {
@@ -983,25 +1010,25 @@
 
       .badge-yes {
         background: var(--success-muted);
-        color: #7ee787;
+        color: var(--success-fg);
         border-color: rgba(63, 185, 80, 0.3);
       }
 
       .badge-warning {
         background: var(--attention-muted);
-        color: #d29922;
+        color: var(--attention-fg);
         border-color: rgba(210, 153, 34, 0.3);
       }
 
       .badge-no {
         background: var(--danger-muted);
-        color: #ff7b72;
+        color: var(--danger-fg);
         border-color: rgba(248, 81, 73, 0.3);
       }
 
       .badge-neutral {
         background: var(--accent-muted);
-        color: #79c0ff;
+        color: var(--accent-fg);
         border-color: rgba(88, 166, 255, 0.3);
       }
 
@@ -1080,15 +1107,20 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 7px 0;
-        border-top: 1px solid var(--borderColor-muted);
         font-size: 12px;
         color: var(--fgColor-muted);
+        min-height: 34px;
+        padding: 6px 9px;
+        border-top: 0;
       }
 
       .nat64-copy-btn {
         width: 100%;
-        margin-top: 10px;
+        position: relative;
+        z-index: 1;
+        min-height: 34px;
+        margin-top: auto;
+        border-radius: 7px;
       }
 
       .proxyip-bulk-bar {
@@ -1096,26 +1128,33 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 10px 12px;
-        margin-bottom: 8px;
         background: var(--bgColor-inset);
         border: 1px solid var(--borderColor-muted);
-        border-radius: var(--radius-md);
+        position: relative;
+        z-index: 1;
+        min-height: 34px;
+        padding: 5px 7px;
+        margin-bottom: 8px;
+        border-radius: 7px;
       }
 
       .proxyip-bulk-count {
-        font-size: 11px;
         color: var(--fgColor-muted);
         white-space: nowrap;
+        font-family: var(--font-mono);
+        font-size: 9px;
       }
 
       .proxyip-bulk-actions {
         display: flex;
-        gap: 6px;
+        gap: 5px;
       }
 
       .proxyip-bulk-actions .icon-btn {
-        font-size: 11px;
+        min-height: 26px;
+        padding: 0 7px;
+        border-radius: 5px;
+        font-size: 9px;
       }
 
       .proxyip-select {
@@ -1130,23 +1169,23 @@
         flex: none;
         min-width: 18px;
         font-family: var(--font-mono);
-        font-size: 10px;
         color: var(--fgColor-muted);
         text-align: right;
+        font-size: 9px;
       }
 
       .proxyip-ip-options {
         display: flex;
         flex-direction: column;
-        gap: 5px;
-        margin-top: 4px;
+        margin-top: 5px;
+        gap: 4px;
       }
 
       .proxyip-ip-option {
         border: 1px solid var(--borderColor-default);
-        border-radius: var(--radius-sm);
         overflow: hidden;
         background: var(--bgColor-inset);
+        border-radius: 6px;
       }
 
       .proxyip-ip-toggle {
@@ -1154,27 +1193,28 @@
         align-items: center;
         gap: 8px;
         width: 100%;
-        padding: 6px 8px;
         cursor: pointer;
+        min-height: 29px;
+        padding: 5px 7px;
       }
 
       .proxyip-ip-addr {
         flex: 1;
         min-width: 0;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 11px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        font-size: 10px;
       }
 
       .proxyip-ip-configs {
         display: none;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        padding: 8px;
         background: var(--bgColor-inset);
         border-top: 1px solid var(--borderColor-muted);
+        padding: 6px;
+        gap: 5px;
       }
 
       .proxyip-ip-option.selected .proxyip-ip-configs {
@@ -1184,21 +1224,30 @@
       .proxyip-list {
         display: flex;
         flex-direction: column;
-        gap: 8px;
         flex: 1;
         min-height: 0;
-        max-height: 360px;
         overflow-y: auto;
+        position: relative;
+        z-index: 1;
+        max-height: 330px;
+        padding-right: 1px;
+        gap: 0;
+        padding: 0;
+        border: 1px solid var(--borderColor-muted);
+        border-radius: 8px;
+        background: var(--bgColor-inset);
       }
 
       .proxyip-item {
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 9px 10px;
-        background: var(--bgColor-inset);
         border: 1px solid var(--borderColor-muted);
-        border-radius: var(--radius-md);
+        padding: 8px;
+        border-radius: 8px;
+        background: var(--bgColor-inset);
+        transition: border-color var(--transition),
+          background-color var(--transition);
       }
 
       .proxyip-item-head {
@@ -1207,6 +1256,7 @@
         justify-content: space-between;
         gap: 8px;
         min-width: 0;
+        min-height: 22px;
       }
 
       .proxyip-item-host {
@@ -1215,26 +1265,25 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         font-family: var(--font-mono);
-        font-size: 11px;
         color: var(--fgColor-default);
+        font-size: 10px;
       }
 
       .proxyip-ip-configs .icon-btn {
         width: 100%;
         gap: 5px;
-        font-size: 11px;
-      }
-
-      .proxyip-ip-configs .icon-btn {
         background: var(--bgColor-muted);
         border-color: var(--borderColor-default);
         color: var(--fgColor-default);
+        min-height: 27px;
+        border-radius: 5px;
+        font-size: 9px;
       }
 
       .proxyip-ip-configs .icon-btn:hover {
         background: var(--accent-muted);
         border-color: var(--accent-emphasis);
-        color: #79c0ff;
+        color: var(--accent-fg);
       }
 
       .proxyip-empty {
@@ -1248,7 +1297,7 @@
         width: 100%;
         height: 12px;
         border-radius: 999px;
-        background: linear-gradient(90deg, #1c2128 25%, #262c36 37%, #1c2128 63%);
+        background: linear-gradient(90deg, var(--skeleton-a) 25%, var(--skeleton-b) 37%, var(--skeleton-a) 63%);
         background-size: 400% 100%;
         animation: loading 1.4s ease infinite;
       }
@@ -1330,18 +1379,13 @@
       }
 
       ::-webkit-scrollbar-thumb {
-        background: #2a2f38;
+        background: var(--scrollbar-thumb);
         border: 3px solid var(--bgColor-default);
         border-radius: 999px;
       }
 
       ::-webkit-scrollbar-thumb:hover {
-        background: #3d444d;
-      }
-
-      * {
-        scrollbar-width: thin;
-        scrollbar-color: #2a2f38 var(--bgColor-default);
+        background: var(--scrollbar-thumb-hover);
       }
 
       .modal-overlay {
@@ -1413,7 +1457,7 @@
         border-radius: 5px;
         background: var(--bgColor-default);
         border: 1px solid var(--borderColor-muted);
-        color: #79c0ff;
+        color: var(--accent-fg);
         font-family: var(--font-mono);
         font-size: 11px;
       }
@@ -1452,11 +1496,6 @@
       #hiddify-modal-continue {
         width: 100%;
         justify-content: center;
-      }
-
-      .config-card .client-buttons .client-btn,
-      .modal-btn-group .client-btn {
-        width: 100%;
       }
 
       .config-card .client-buttons .client-btn .button-text,
@@ -1523,7 +1562,7 @@
         border: 1px solid rgba(88, 166, 255, 0.3);
         border-radius: 10px;
         background: var(--accent-muted);
-        color: #79c0ff;
+        color: var(--accent-fg);
       }
 
       .nat64-mark svg,
@@ -1555,7 +1594,6 @@
         line-height: 1.4;
       }
 
-      .nat64-status,
       .proxyip-status {
         display: inline-flex;
         align-items: center;
@@ -1565,13 +1603,12 @@
         border: 1px solid rgba(63, 185, 80, 0.25);
         border-radius: 999px;
         background: var(--success-muted);
-        color: #7ee787;
+        color: var(--success-fg);
         font-size: 10px;
         font-weight: 600;
         white-space: nowrap;
       }
 
-      .nat64-status::before,
       .proxyip-status::before {
         content: "";
         width: 6px;
@@ -1623,7 +1660,7 @@
       .nat64-route-node.active {
         border-color: rgba(88, 166, 255, 0.35);
         background: var(--accent-muted);
-        color: #79c0ff;
+        color: var(--accent-fg);
       }
 
       .nat64-route-arrow {
@@ -1642,12 +1679,6 @@
         background: var(--bgColor-inset);
       }
 
-      .nat64-status-row {
-        min-height: 34px;
-        padding: 6px 9px;
-        border-top: 0;
-      }
-
       .nat64-status-row+.nat64-status-row {
         border-top: 1px solid var(--borderColor-muted);
       }
@@ -1655,14 +1686,6 @@
       .nat64-status-row>span:first-child {
         color: var(--fgColor-muted);
         font-size: 10px;
-      }
-
-      .nat64-copy-btn {
-        position: relative;
-        z-index: 1;
-        min-height: 34px;
-        margin-top: auto;
-        border-radius: 7px;
       }
 
       .proxyip-description {
@@ -1704,90 +1727,8 @@
         font-size: 9px;
       }
 
-      .proxyip-bulk-bar {
-        position: relative;
-        z-index: 1;
-        min-height: 34px;
-        padding: 5px 7px;
-        margin-bottom: 8px;
-        border-radius: 7px;
-      }
-
-      .proxyip-bulk-count {
-        font-family: var(--font-mono);
-        font-size: 9px;
-      }
-
-      .proxyip-bulk-actions {
-        gap: 5px;
-      }
-
-      .proxyip-bulk-actions .icon-btn {
-        min-height: 26px;
-        padding: 0 7px;
-        border-radius: 5px;
-        font-size: 9px;
-      }
-
-      .proxyip-list {
-        position: relative;
-        z-index: 1;
-        max-height: 330px;
-        padding-right: 1px;
-      }
-
-      .proxyip-item {
-        padding: 8px;
-        border-radius: 8px;
-        background: var(--bgColor-inset);
-        transition:
-          border-color var(--transition),
-          background-color var(--transition);
-      }
-
       .proxyip-item:hover {
         border-color: var(--borderColor-default);
-      }
-
-      .proxyip-item-head {
-        min-height: 22px;
-      }
-
-      .proxyip-item-host {
-        font-size: 10px;
-      }
-
-      .proxyip-ip-options {
-        margin-top: 5px;
-        gap: 4px;
-      }
-
-      .proxyip-ip-option {
-        border-radius: 6px;
-      }
-
-      .proxyip-ip-toggle {
-        min-height: 29px;
-        padding: 5px 7px;
-      }
-
-      .proxyip-ip-addr {
-        font-size: 10px;
-      }
-
-      .proxyip-index {
-        font-size: 9px;
-      }
-
-      .proxyip-ip-configs {
-        padding: 6px;
-        gap: 5px;
-      }
-
-      .proxyip-ip-configs .icon-btn {
-        min-height: 27px;
-        border-radius: 5px;
-        font-size: 9px;
       }
 
       .proxyip-search {
@@ -1837,14 +1778,6 @@
 
       .proxyip-bulk-bar[hidden] {
         display: none;
-      }
-
-      .proxyip-list {
-        gap: 0;
-        padding: 0;
-        border: 1px solid var(--borderColor-muted);
-        border-radius: 8px;
-        background: var(--bgColor-inset);
       }
 
       .proxyip-list>.proxyip-empty {
@@ -1928,14 +1861,11 @@
       }
       
       @media (max-width: 640px) {
-        body {
-          padding: 12px;
-        }
-      
         .container {
+          padding: 12px;
           gap: 10px;
         }
-      
+
         .config-card {
           padding: 12px;
         }
@@ -1979,7 +1909,6 @@
           gap: 8px;
         }
       
-        .nat64-status,
         .proxyip-status {
           padding: 3px 7px;
           font-size: 9px;
@@ -1995,7 +1924,7 @@
       }
       
       @media (max-width: 400px) {
-        body {
+        .container {
           padding: 10px;
         }
       
@@ -2052,10 +1981,167 @@
           font-size: 10px;
         }
       }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        background: var(--bgColor-default);
+        background: color-mix(in srgb, var(--bgColor-default) 85%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--borderColor-muted);
+      }
+
+      .topbar-inner {
+        width: min(100%, 1080px);
+        margin: 0 auto;
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .topbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--fgColor-default);
+      }
+
+      .topbar-logo {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        flex: 0 0 auto;
+      }
+
+      .topbar-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .topbar-name span {
+        color: var(--fgColor-subtle);
+        font-weight: 400;
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--fgColor-muted);
+        cursor: pointer;
+        flex: 0 0 auto;
+        transition:
+          background-color var(--transition),
+          color var(--transition);
+      }
+
+      .theme-toggle:hover {
+        background: var(--bgColor-hover);
+        color: var(--fgColor-default);
+      }
+
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--focus-outline);
+        outline-offset: 1px;
+      }
+
+      .theme-toggle svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .theme-toggle .icon-sun {
+        display: none;
+      }
+
+      :root[data-theme="dark"] .theme-toggle .icon-sun {
+        display: block;
+      }
+
+      :root[data-theme="dark"] .theme-toggle .icon-moon {
+        display: none;
+      }
+
+      .config-card-hero {
+        border-color: color-mix(in srgb, var(--fgColor-accent) 35%, var(--borderColor-muted));
+        background:
+          radial-gradient(circle at 100% 0%, rgba(56, 139, 253, 0.07), transparent 38%),
+          var(--bgColor-muted);
+      }
+
+      @media (max-width: 640px) {
+        .topbar-inner {
+          padding: 8px 12px;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .topbar-inner {
+          padding: 8px 10px;
+        }
+      }
     </style>
   </head>
 
   <body data-proxy-ip="{{PROXY_ADDRESS}}">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="icon-copy" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </g>
+        </symbol>
+        <symbol id="icon-refresh" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
+          </g>
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6L9 17l-5-5"></path>
+          </g>
+        </symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <img class="topbar-logo" src="https://pub-b3ab4c8172fb44e29854df3435aa223d.r2.dev/REvil.svg" alt="" />
+          <span class="topbar-name">REvil <span>/ Configuration Panel</span></span>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
     <div class="container">
       <div class="header">
         <h1>VLESS Proxy Configuration</h1>
@@ -2066,9 +2152,7 @@
         <div class="config-title">
           <span>Network Information</span>
           <button id="refresh-ip-info" class="refresh-btn" aria-label="Refresh IP information" title="Refresh IP information">
-            <svg class="refresh-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
-            </svg>
+            <svg class="refresh-icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
             Refresh
           </button>
         </div>
@@ -2105,14 +2189,11 @@
         </div>
       </div>
 
-      <div class="config-card">
+      <div class="config-card config-card-hero">
         <div class="config-title">
           <span>Xray Core Clients</span>
           <button id="xray-copy-btn" class="icon-btn" aria-label="Copy configuration" title="Copy configuration">
-            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
+            <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
           </button>
         </div>
         <div class="config-content">
@@ -2200,10 +2281,7 @@
           </div>
 
           <button id="nat64-copy-btn" type="button" class="icon-btn nat64-copy-btn" aria-label="Copy config with this NAT64 setting" data-nat64-on-normal="{{CONFIG_NAT64_ON_NORMAL}}" data-nat64-on-enhanced="{{CONFIG_NAT64_ON_ENHANCED}}" data-nat64-off-normal="{{CONFIG_NAT64_OFF_NORMAL}}" data-nat64-off-enhanced="{{CONFIG_NAT64_OFF_ENHANCED}}">
-            <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
+            <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
             <span class="button-text">Copy Xray config with this setting</span>
           </button>
         </div>
@@ -2236,9 +2314,7 @@
             <span class="proxyip-toolbar-label">Available locations</span>
 
             <button id="proxyip-refresh" class="refresh-btn" aria-label="Refresh ProxyIP list" title="Refresh ProxyIP list">
-              <svg class="refresh-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
-              </svg>
+              <svg class="refresh-icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
               Refresh
             </button>
           </div>
@@ -2256,18 +2332,12 @@
 
             <div class="proxyip-bulk-actions">
               <button type="button" id="proxyip-bulk-copy-xray" class="icon-btn" disabled>
-                <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
+                <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
                 <span>Copy Xray</span>
               </button>
 
               <button type="button" id="proxyip-bulk-copy-sb" class="icon-btn" disabled>
-                <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
+                <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
                 <span>Copy Singbox</span>
               </button>
             </div>
@@ -2321,10 +2391,7 @@
           <div class="fragment-preview-header">
             <span class="fragment-preview-title">Generated PattNG Conf</span>
             <button id="copy-pattng-btn" type="button" class="icon-btn" aria-label="Copy configuration" title="Copy configuration">
-              <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
+              <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
             </button>
           </div>
           <div id="fragment-visual-preview" class="fragment-visual"></div>
@@ -2355,10 +2422,7 @@
       <div class="config-title">
         <span>Custom Clean IP Nodes</span>
         <button id="btn-copy-custom" class="icon-btn" aria-label="Copy all custom configs" title="Copy all custom configs">
-          <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
+          <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
         </button>
       </div>
       <div class="config-content">
@@ -2405,17 +2469,18 @@
     </div>
 
     <script>
+      function swapIconFeedback(el, success) {
+        const originalHTML = el.innerHTML;
+        el.innerHTML = `<svg class="copy-icon" aria-hidden="true"><use href="${success ? "#icon-check" : "#icon-x"}"></use></svg>`;
+        el.classList.add(success ? "copied" : "error");
+        return originalHTML;
+      }
+
       function copyToClipboard(button, text) {
-        const originalHTML = button.innerHTML;
         navigator.clipboard
           .writeText(text)
           .then(() => {
-            button.innerHTML = `
-      <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 6L9 17l-5-5"></path>
-      </svg>
-    `;
-            button.classList.add("copied");
+            const originalHTML = swapIconFeedback(button, true);
             button.disabled = true;
             setTimeout(() => {
               button.innerHTML = originalHTML;
@@ -2425,16 +2490,10 @@
           })
           .catch((err) => {
             console.error("Failed to copy text: ", err);
-            const originalHTMLError = button.innerHTML;
-            button.innerHTML = `
-      <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 6L6 18M6 6l12 12"></path>
-      </svg>
-    `;
-            button.classList.add("error");
+            const originalHTML = swapIconFeedback(button, false);
             button.disabled = true;
             setTimeout(() => {
-              button.innerHTML = originalHTMLError;
+              button.innerHTML = originalHTML;
               button.classList.remove("error");
               button.disabled = false;
             }, 1500);
@@ -2444,13 +2503,7 @@
       function flashFeedback(el, success) {
         if (!el.dataset.flashing) {
           el.dataset.flashing = "1";
-          const originalHTML = el.innerHTML;
-          el.innerHTML = `
-      <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="${success ? "M20 6L9 17l-5-5" : "M18 6L6 18M6 6l12 12"}"></path>
-      </svg>
-    `;
-          el.classList.add(success ? "copied" : "error");
+          const originalHTML = swapIconFeedback(el, success);
           setTimeout(() => {
             el.innerHTML = originalHTML;
             el.classList.remove("copied", "error");
@@ -2504,9 +2557,7 @@
       function getRiskBadgeClass(risk, score) {
         const numScore = Number(score);
         if (!Number.isNaN(numScore) && score !== null && score !== undefined && score !== "") {
-          if (numScore >= 75) return "badge-no";
-          if (numScore >= 40) return "badge-warning";
-          return "badge-yes";
+          return scoreBadgeClass(score);
         }
         const normalized = (risk || "").toString().toLowerCase();
         if (
@@ -2657,12 +2708,16 @@
         });
       }
 
-      function proxyRiskBadgeClass(score) {
+      function scoreBadgeClass(score) {
         const n = Number(score);
-        if (Number.isNaN(n)) return "badge-neutral";
+        if (Number.isNaN(n)) return null;
         if (n >= 75) return "badge-no";
         if (n >= 40) return "badge-warning";
         return "badge-yes";
+      }
+
+      function proxyRiskBadgeClass(score) {
+        return scoreBadgeClass(score) ?? "badge-neutral";
       }
 
       function countryFlagEmoji(countryCode) {
@@ -2687,19 +2742,13 @@
                 cfgItem.label === "Xray" ?
                 `
                   <button type="button" class="icon-btn" data-proxyip-link-normal="${encodeURIComponent(xrayNormalLink)}" data-proxyip-link-enhanced="${encodeURIComponent(cfgItem.link)}" aria-label="Copy ${escapeHtml(cfgItem.label)} config for ${escapeHtml(entry.ip)}">
-                    <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                    </svg>
+                    <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
                     <span>${escapeHtml(cfgItem.label)}</span>
                   </button>
                 ` :
                 `
                   <button type="button" class="icon-btn" data-proxyip-link="${encodeURIComponent(cfgItem.link)}" aria-label="Copy ${escapeHtml(cfgItem.label)} config for ${escapeHtml(entry.ip)}">
-                    <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                    </svg>
+                    <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
                     <span>${escapeHtml(cfgItem.label)}</span>
                   </button>
                 `,
@@ -3007,7 +3056,7 @@
       let pattngState = structuredClone(PATTNG_PRESETS.default);
 
       function clonePattngState(value) {
-        return JSON.parse(JSON.stringify(value));
+        return structuredClone(value);
       }
 
       function escapeHtml(value) {
@@ -3386,6 +3435,16 @@
           toast.style.transform = "translateX(-50%) translateY(12px)";
         }, duration);
       }
+      document.getElementById("theme-toggle")?.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem("panel-theme", next);
+        } catch (e) {}
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", next === "light" ? "#ffffff" : "#0d1117");
+      });
       document.getElementById("refresh-ip-info")?.addEventListener("click", function() {
         const button = this;
         const icon = button.querySelector(".refresh-icon");
@@ -3600,12 +3659,19 @@
                 .writeText(url)
                 .then(() => {
                   flashFeedback(el, true);
+                  showCopyToast(["Subscription URL copied!"]);
                 })
                 .catch((err) => {
                   console.error("Failed to copy link:", err);
                   flashFeedback(el, false);
                 });
             },
+          });
+          el.addEventListener("contextmenu", () => {
+            const url = extractSubscriptionUrl(el.getAttribute("data-copy-url"));
+            navigator.clipboard
+              .writeText(url)
+              .catch((err) => console.error("Copy failed:", err));
           });
         });
         if (hiddifyBtn && modal && continueBtn) {
@@ -3662,36 +3728,6 @@
             }
           });
         }
-      });
-      document.addEventListener("DOMContentLoaded", () => {
-        const subLinks = document.querySelectorAll(
-          'a[href*="install-config"], a[href*="subscription"]',
-        );
-        subLinks.forEach((link) => {
-          const href = link.getAttribute("href");
-          let rawSubUrl = href;
-          if (href.includes("url=")) {
-            const urlParam = href.match(/[?&]url=([^&]+)/);
-            if (urlParam) {
-              rawSubUrl = decodeURIComponent(urlParam[1]);
-            }
-          }
-          link.setAttribute("data-raw-url", rawSubUrl);
-          attachLongPress(link, {
-            onTap: () => {},
-            onLongPress: () => {
-              navigator.clipboard
-                .writeText(rawSubUrl)
-                .then(() => showCopyToast(["Subscription URL copied!"]))
-                .catch((err) => console.error("Copy failed:", err));
-            },
-          });
-          link.addEventListener("contextmenu", (e) => {
-            navigator.clipboard
-              .writeText(rawSubUrl)
-              .catch((err) => console.error("Copy failed:", err));
-          });
-        });
       });
     </script>
   </body>
