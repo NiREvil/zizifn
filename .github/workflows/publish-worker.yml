@@ -20,16 +20,16 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Build obfuscated Worker
         run: |
@@ -56,7 +56,7 @@ jobs:
           ## Install
 
           1. Download \`worker.js\` from the assets below.
-          2. In the Cloudflare Dashboard go to **Workers & Pages → Create application → start with hello world**, pick a name and deploy the starter Worker.
+          2. In the Cloudflare Dashboard go to **Workers & Pages → Create application → Start with hello world**, pick a name and deploy the starter Worker.
           3. Click **Edit code**, select everything, paste the whole \`worker.js\` file and click **Deploy**.
           4. Go to the Worker's **Settings → Variables and Secrets** and add a variable named \`UUID\` with your own [Version 4 UUID](https://www.uuidgenerator.net). Without it, the public default UUID is used and anyone can open your panel.
           5. Optionally also add \`PROXYIP\` (your own ProxyIP/hostname) and \`WORKERNAME\` (your Worker name).
