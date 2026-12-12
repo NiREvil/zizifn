@@ -1,0 +1,92 @@
+name: 📦 Publish Worker Build
+
+# Builds the obfuscated Worker and publishes it as `worker.js` on the
+# rolling `worker-build` release, for copy-paste deployment from the
+# Cloudflare dashboard. Runs twice a day so every published file is a
+# fresh build with a new obfuscation seed, even if the sources did not
+# change. Can also be run manually from the Actions tab.
+
+on:
+  schedule:
+    - cron: "0 0,12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-worker
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build obfuscated Worker
+        run: |
+          npm install
+          npm run build
+          node --check dist/worker.js
+          ls -la dist/worker.js
+
+      - name: Publish worker.js to the rolling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="worker-build"
+          BUILD_DATE="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+
+          cat > release-notes.md <<EOF
+          Ready-to-deploy Worker build for copy-paste installation from the Cloudflare dashboard. No fork, no GitHub Actions and no secrets needed.
+
+          - **Built:** $BUILD_DATE
+          - **Source commit:** \`$SHORT_SHA\`
+          - This file is rebuilt twice a day from the latest \`main\`, each time with a fresh obfuscation seed.
+
+          ## Install
+
+          1. Download \`worker.js\` from the assets below.
+          2. In the Cloudflare Dashboard go to **Workers & Pages → Create application → start with hello world**, pick a name and deploy the starter Worker.
+          3. Click **Edit code**, select everything, paste the whole \`worker.js\` file and click **Deploy**.
+          4. Go to the Worker's **Settings → Variables and Secrets** and add a variable named \`UUID\` with your own [Version 4 UUID](https://www.uuidgenerator.net). Without it, the public default UUID is used and anyone can open your panel.
+          5. Optionally also add \`PROXYIP\` (your own ProxyIP/hostname) and \`WORKERNAME\` (your Worker name).
+          6. Open your panel at \`https://<your-worker>.<your-subdomain>.workers.dev/<UUID>\`.
+
+          To update later, download the fresh \`worker.js\` and paste it again — your variables stay untouched.
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Move the rolling tag to the commit this build came from.
+            gh api -X PATCH "repos/${{ github.repository }}/git/refs/tags/$TAG" \
+              -f sha="${{ github.sha }}" -F force=true >/dev/null
+          else
+            gh release create "$TAG" \
+              --target "${{ github.sha }}" \
+              --title "Worker build (copy-paste)" \
+              --notes-file release-notes.md
+          fi
+
+          gh release upload "$TAG" dist/worker.js --clobber
+          gh release edit "$TAG" \
+            --title "Worker build (copy-paste)" \
+            --notes-file release-notes.md
+
+          {
+            echo "## 📦 Worker build published"
+            echo ""
+            echo "| **Property** | **Value** |"
+            echo "|:-------------|:----------|"
+            echo "| **Built** | $BUILD_DATE |"
+            echo "| **Source commit** | \`$SHORT_SHA\` |"
+            echo "| **Download** | https://github.com/${{ github.repository }}/releases/tag/$TAG |"
+          } >> "$GITHUB_STEP_SUMMARY"
