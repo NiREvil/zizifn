@@ -1,6 +1,12 @@
 name = "moonlight"
-main = "index.js"
-compatibility_date = "2025-09-01"
+main = "dist/worker.js"
+compatibility_date = "2026-12-31"
+
+# Always deploy the obfuscated build, never the plain sources.
+# Runs automatically on `wrangler deploy` / `wrangler dev` and in
+# Workers Builds (Deploy to Cloudflare button).
+[build]
+command = "npm run build"
 
 #[observability]
 #enabled = true

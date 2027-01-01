@@ -131,6 +131,22 @@ https://<your-github-username>.github.io/<repository-name>/
 
 <br/>
 
+## $${\color{#94A3B8}\Large One-Click \space Deployment}$$
+
+_The easiest way to get your own deployment — no API token, no secrets, no build settings to type in._
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/NiREvil/zizifn)
+
+1. _Click the button and sign in to Cloudflare and GitHub when asked. Cloudflare clones this repository into your GitHub account._
+2. _On the setup page, pick a Worker name and enter your own [Version 4 UUID][1] in the `UUID` field._
+3. _Click **Deploy**. Cloudflare builds the obfuscated Worker and deploys it; every future push to your cloned repository redeploys automatically._
+4. _Open your panel at `https://<your-worker>.<your-subdomain>.workers.dev/<UUID>`._
+
+> [!IMPORTANT]
+> Always enter your own `UUID` on the setup page. Without it, the public default UUID is used and anyone can open your panel and use your Worker.
+
+<br/>
+
 ## $${\color{#94A3B8}\Large Copy \space Paste \space Deployment}$$
 
 _No fork, no GitHub Actions and no secrets needed. A ready-to-deploy build of the Worker is published on the [worker-build release](https://github.com/NiREvil/zizifn/releases/tag/worker-build) — it is rebuilt twice a day from the latest `main`, each time with a fresh obfuscation seed._
@@ -156,12 +172,12 @@ _The same Worker can also run on Cloudflare Pages: Pages takes a `_worker.js` fi
 
 **Option A — Direct upload (no GitHub account needed)**
 
-1. _Download `worker.js` from the [worker-build release](https://github.com/NiREvil/zizifn/releases/tag/worker-build) and rename it to `_worker.js`._
-2. _Put `_worker.js` alone in a new folder. In the Cloudflare Dashboard, go to **Workers & Pages → Create → Pages → Upload assets**, pick a project name and upload that folder._
+1. _Download `zizifn-pages.zip` from the [worker-build release](https://github.com/NiREvil/zizifn/releases/tag/worker-build). It already contains the ready-to-deploy `_worker.js`._
+2. _In the Cloudflare Dashboard, go to **Workers & Pages → Create → Pages → Upload assets**, pick a project name and upload the zip file as-is — do not extract it._
 3. _Open the project's **Settings → Variables and Secrets**, add a variable named `UUID` with your own [Version 4 UUID][1] (Production), then redeploy from the **Deployments** tab so the variable takes effect._
 4. _Open your panel at `https://<your-project>.pages.dev/<UUID>`._
 
-_To update later, download the fresh `worker.js`, rename it to `_worker.js` again and upload it as a new deployment; your variables stay untouched._
+_To update later, download the fresh `zizifn-pages.zip` and upload it as a new deployment; your variables stay untouched._
 
 **Option B — Git integration (auto-deploy on every push)**
 

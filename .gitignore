@@ -23,6 +23,7 @@ yarn.lock
 wrangler.toml.local
 .wrangler/
 wrangler.env
+.dev.vars
 .env
 .env.local
 .env.*.local
