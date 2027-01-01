@@ -150,6 +150,35 @@ _No fork, no GitHub Actions and no secrets needed. A ready-to-deploy build of th
 
 <br/>
 
+## $${\color{#94A3B8}\Large Cloudflare \space Pages \space Deployment}$$
+
+_The same Worker can also run on Cloudflare Pages: Pages takes a `_worker.js` file in the project's output directory and runs it in front of every request, exactly like a Worker. Two ways to get there — pick whichever fits you._
+
+**Option A — Direct upload (no GitHub account needed)**
+
+1. _Download `worker.js` from the [worker-build release](https://github.com/NiREvil/zizifn/releases/tag/worker-build) and rename it to `_worker.js`._
+2. _Put `_worker.js` alone in a new folder. In the Cloudflare Dashboard, go to **Workers & Pages → Create → Pages → Upload assets**, pick a project name and upload that folder._
+3. _Open the project's **Settings → Variables and Secrets**, add a variable named `UUID` with your own [Version 4 UUID][1] (Production), then redeploy from the **Deployments** tab so the variable takes effect._
+4. _Open your panel at `https://<your-project>.pages.dev/<UUID>`._
+
+_To update later, download the fresh `worker.js`, rename it to `_worker.js` again and upload it as a new deployment; your variables stay untouched._
+
+**Option B — Git integration (auto-deploy on every push)**
+
+1. _Fork this repository._
+2. _In the Cloudflare Dashboard, go to **Workers & Pages → Create → Pages → Connect to Git** and select your fork._
+3. _Set the build command to `npm install && npm run build:pages` and the build output directory to `dist-pages`._
+4. _Add your `UUID` variable (and optionally `PROXYIP` / `WORKERNAME`, see [Runtime Variables](#color94a3b8large-runtime-space-variables)) under **Environment variables**, then **Save and Deploy**._
+5. _Open your panel at `https://<your-project>.pages.dev/<UUID>`. Every push to your fork now rebuilds and redeploys automatically, each time with a fresh obfuscation seed._
+
+> [!IMPORTANT]
+> Always set your own `UUID` variable. Without it, the public default UUID is used and anyone can open your panel and use your deployment.
+
+> [!WARNING]
+> Keep the build output directory set to `dist-pages`. It contains only `_worker.js`; pointing Pages at the repository root instead would publish the plain sources as public static files.
+
+<br/>
+
 ## $${\color{#94A3B8}\Large Accessing \space the \space Panel}$$
 
 After a deployment, open:
@@ -344,7 +373,8 @@ Directory structure:
     ├── package.json                Build dependencies (esbuild, javascript-obfuscator)
     ├── wrangler.toml               Worker configuration
     ├── scripts/
-    │   └── build-obfuscated.mjs    Bundle + obfuscate pipeline (random seed per build)
+    │   ├── build-obfuscated.mjs    Bundle + obfuscate pipeline (random seed per build)
+    │   └── build-pages.mjs         Same build, packaged as dist-pages/_worker.js for Pages
     ├── src/
     │   ├── core.js                 Config, link building, caching, shared helpers
     │   ├── network.js              WebSocket relay, ProxyIP and NAT64 fallback
