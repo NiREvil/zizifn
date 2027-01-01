@@ -358,6 +358,7 @@ npm run build
 | Panel page loads but looks broken / placeholders missing | GitHub Pages is building with Jekyll. Make sure the `.nojekyll` file exists in the repository root, then wait for Pages to rebuild. |
 | `Panel fetch failed` / `Panel template invalid` | The Worker could not fetch a valid panel template from GitHub Pages. Check that Pages is enabled for the `main` branch, root folder, and that `PANEL_URL` in `src/routes.js` matches your Pages address. |
 | Risk score shows `N/A` | The risk-score API did not respond. The panel keeps working, and the value is retried after a short cache period. |
+| Panel loads but every config fails (`-1 ms` / `EOF`) | Compatibility date mismatch: runtimes dated 2026-03-17 or later deliver WebSocket binary frames as `Blob`. Current builds pin `binaryType` and work on any date — update to the latest build. On an older build, set the project's compatibility date to `2025-09-01` (Pages/Worker **Settings → Runtime → Compatibility date**) and redeploy. |
 
 <br/>
 

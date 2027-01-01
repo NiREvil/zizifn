@@ -284,6 +284,10 @@ export async function ProtocolOverWSHandler(request, config) {
 
   const webSocketPair = new WebSocketPair();
   const [client, webSocket] = Object.values(webSocketPair);
+  // Compatibility dates from 2026-03-17 deliver binary frames as Blob
+  // (websocket_standard_binary_type); the pipeline expects ArrayBuffer.
+  // Pinning binaryType keeps behavior identical on every date.
+  webSocket.binaryType = "arraybuffer";
   webSocket.accept();
 
   let address = "";
