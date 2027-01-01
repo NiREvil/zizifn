@@ -99,7 +99,7 @@ _The following two secrets are **required** and must be obtained from your own [
 > [!NOTE]
 > 
 > The API Token must include permission to **Edit Workers**. Otherwise, the deployment workflow will fail.  
->  
+> 
 > Once these secrets have been added, the GitHub Actions workflow is ready to deploy.
 
 > [!IMPORTANT]
@@ -161,19 +161,6 @@ https://<your-worker>.<your-subdomain>.workers.dev/<UUID>
 The UUID is masked in the public run summary. To read it, open the Cloudflare Dashboard → Workers & Pages → your worker → Settings → Variables and Secrets.
 
 If you open the Worker without a UUID in the path, you get a 404 page that explains this and links to your worker's settings.
-
-<br/>
-
-## $${\color{#94A3B8}\Large Endpoints}$$
-
-| **Variable** | **Description** |
-| :----- | :----- |
-| `UUID` | User ID accepted by the Worker. |
-| `PROXYIP` | Primary ProxyIP. Tried first, before the built-in ProxyIPs. |
-| `WORKERNAME` | Worker name, used for the dashboard link in the panel. |
-| `NAT64` | Set to `off` to disable the NAT64 fallback globally. Enabled by default. |
-
-These are set automatically by the deploy workflow.
 
 <br/>
 
