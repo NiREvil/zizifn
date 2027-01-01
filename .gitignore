@@ -12,6 +12,7 @@ Cargo.lock
 # Node & npm
 node_modules/
 /dist/
+/dist-pages/
 .npm
 .eslintcache
 package-lock.json
@@ -22,6 +23,7 @@ yarn.lock
 wrangler.toml.local
 .wrangler/
 wrangler.env
+.dev.vars
 .env
 .env.local
 .env.*.local

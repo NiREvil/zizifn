@@ -131,6 +131,22 @@ https://<your-github-username>.github.io/<repository-name>/
 
 <br/>
 
+## $${\color{#94A3B8}\Large One-Click \space Deployment}$$
+
+_The easiest way to get your own deployment — no API token, no secrets, no build settings to type in._
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/NiREvil/zizifn)
+
+1. _Click the button and sign in to Cloudflare and GitHub when asked. Cloudflare clones this repository into your GitHub account._
+2. _On the setup page, pick a Worker name and enter your own [Version 4 UUID][1] in the `UUID` field._
+3. _Click **Deploy**. Cloudflare builds the obfuscated Worker and deploys it; every future push to your cloned repository redeploys automatically._
+4. _Open your panel at `https://<your-worker>.<your-subdomain>.workers.dev/<UUID>`._
+
+> [!IMPORTANT]
+> Always enter your own `UUID` on the setup page. Without it, the public default UUID is used and anyone can open your panel and use your Worker.
+
+<br/>
+
 ## $${\color{#94A3B8}\Large Copy \space Paste \space Deployment}$$
 
 _No fork, no GitHub Actions and no secrets needed. A ready-to-deploy build of the Worker is published on the [worker-build release](https://github.com/NiREvil/zizifn/releases/tag/worker-build) — it is rebuilt twice a day from the latest `main`, each time with a fresh obfuscation seed._
@@ -147,6 +163,35 @@ _No fork, no GitHub Actions and no secrets needed. A ready-to-deploy build of th
 
 > [!NOTE]
 > Always paste the release build, never the plain sources from this repository — Cloudflare can reject the unobfuscated code with error `1101` before the Worker even starts. To update later, download the fresh `worker.js` and paste it again; your variables stay untouched.
+
+<br/>
+
+## $${\color{#94A3B8}\Large Cloudflare \space Pages \space Deployment}$$
+
+_The same Worker can also run on Cloudflare Pages: Pages takes a `_worker.js` file in the project's output directory and runs it in front of every request, exactly like a Worker. Two ways to get there — pick whichever fits you._
+
+**Option A — Direct upload (no GitHub account needed)**
+
+1. _Download `zizifn-pages.zip` from the [worker-build release](https://github.com/NiREvil/zizifn/releases/tag/worker-build). It already contains the ready-to-deploy `_worker.js`._
+2. _In the Cloudflare Dashboard, go to **Workers & Pages → Create → Pages → Upload assets**, pick a project name and upload the zip file as-is — do not extract it._
+3. _Open the project's **Settings → Variables and Secrets**, add a variable named `UUID` with your own [Version 4 UUID][1] (Production), then redeploy from the **Deployments** tab so the variable takes effect._
+4. _Open your panel at `https://<your-project>.pages.dev/<UUID>`._
+
+_To update later, download the fresh `zizifn-pages.zip` and upload it as a new deployment; your variables stay untouched._
+
+**Option B — Git integration (auto-deploy on every push)**
+
+1. _Fork this repository._
+2. _In the Cloudflare Dashboard, go to **Workers & Pages → Create → Pages → Connect to Git** and select your fork._
+3. _Set the build command to `npm install && npm run build:pages` and the build output directory to `dist-pages`._
+4. _Add your `UUID` variable (and optionally `PROXYIP` / `WORKERNAME`, see [Runtime Variables](#color94a3b8large-runtime-space-variables)) under **Environment variables**, then **Save and Deploy**._
+5. _Open your panel at `https://<your-project>.pages.dev/<UUID>`. Every push to your fork now rebuilds and redeploys automatically, each time with a fresh obfuscation seed._
+
+> [!IMPORTANT]
+> Always set your own `UUID` variable. Without it, the public default UUID is used and anyone can open your panel and use your deployment.
+
+> [!WARNING]
+> Keep the build output directory set to `dist-pages`. It contains only `_worker.js`; pointing Pages at the repository root instead would publish the plain sources as public static files.
 
 <br/>
 
@@ -329,6 +374,7 @@ npm run build
 | Panel page loads but looks broken / placeholders missing | GitHub Pages is building with Jekyll. Make sure the `.nojekyll` file exists in the repository root, then wait for Pages to rebuild. |
 | `Panel fetch failed` / `Panel template invalid` | The Worker could not fetch a valid panel template from GitHub Pages. Check that Pages is enabled for the `main` branch, root folder, and that `PANEL_URL` in `src/routes.js` matches your Pages address. |
 | Risk score shows `N/A` | The risk-score API did not respond. The panel keeps working, and the value is retried after a short cache period. |
+| Panel loads but every config fails (`-1 ms` / `EOF`) | Compatibility date mismatch: runtimes dated 2026-03-17 or later deliver WebSocket binary frames as `Blob`. Current builds pin `binaryType` and work on any date — update to the latest build. On an older build, set the project's compatibility date to `2025-09-01` (Pages/Worker **Settings → Runtime → Compatibility date**) and redeploy. |
 
 <br/>
 
@@ -344,7 +390,8 @@ Directory structure:
     ├── package.json                Build dependencies (esbuild, javascript-obfuscator)
     ├── wrangler.toml               Worker configuration
     ├── scripts/
-    │   └── build-obfuscated.mjs    Bundle + obfuscate pipeline (random seed per build)
+    │   ├── build-obfuscated.mjs    Bundle + obfuscate pipeline (random seed per build)
+    │   └── build-pages.mjs         Same build, packaged as dist-pages/_worker.js for Pages
     ├── src/
     │   ├── core.js                 Config, link building, caching, shared helpers
     │   ├── network.js              WebSocket relay, ProxyIP and NAT64 fallback
